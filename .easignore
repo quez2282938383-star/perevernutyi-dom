@@ -1,0 +1,19 @@
+# Что не отправлять на серверы Expo при сборке: там нужны только mobile/ и shared/.
+node_modules/
+.git/
+/server/
+/deploy/
+/mockups/
+/mobile/android/
+/mobile/ios/
+.expo/
+dist/
+.env
+.env.*
+*.log
+*.apk
+*.aab
+*.zip
+*.jks
+*.keystore
+*firebase-adminsdk*.json

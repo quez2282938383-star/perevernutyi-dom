@@ -1,0 +1,72 @@
+{
+  "expo": {
+    "name": "Перевёрнутый дом",
+    "slug": "perevernutyi-dom",
+    "owner": "quezzeess",
+    "extra": { "eas": { "projectId": "2100c7a0-4685-4411-bfc2-ae150f7405bd" } },
+    "scheme": "perevernutyidom",
+    "version": "1.6.1",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#120D0B",
+    "platforms": ["ios", "android"],
+    "ios": {
+      "bundleIdentifier": "kz.wowdom.perevernutyidom",
+      "supportsTablet": false,
+      "infoPlist": {
+        "LSApplicationQueriesSchemes": ["instagram", "tel", "tg"],
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleDevelopmentRegion": "ru"
+      }
+    },
+    "android": {
+      "package": "kz.wowdom.perevernutyidom",
+      "blockedPermissions": ["android.permission.RECORD_AUDIO"],
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#120D0B"
+      }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      "expo-secure-store",
+      "expo-font",
+      "expo-image",
+      "expo-localization",
+      "expo-web-browser",
+      "expo-status-bar",
+      ["expo-notifications", { "icon": "./assets/notification-icon.png", "color": "#D98A2B", "defaultChannel": "default" }],
+      [
+        "expo-splash-screen",
+        { "backgroundColor": "#000000", "image": "./assets/images/logo_round.png", "imageWidth": 240 }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Камера нужна администратору для сканирования QR-билетов и для фото льготного документа",
+          "recordAudioAndroid": false,
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Доступ к фото нужен, чтобы прикрепить льготный документ",
+          "cameraPermission": "Камера нужна администратору для сканирования QR-билетов и для фото льготного документа",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 29,
+            "manifestQueries": { "package": ["com.instagram.android", "org.telegram.messenger"] }
+          }
+        }
+      ]
+    ]
+  }
+}

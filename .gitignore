@@ -1,0 +1,13 @@
+node_modules/
+.env
+.env.local
+server/.data/
+server/uploads/
+.expo/
+dist/
+*.log
+.DS_Store
+deploy/backups/
+deploy/.env
+# Секретный ключ Firebase. google-services.json, наоборот, нужен для сборки.
+*-firebase-adminsdk-*.json

@@ -1,0 +1,92 @@
+# Боевой сервер «Перевёрнутый дом»: PostgreSQL + API + Caddy (HTTPS) + ежедневные копии базы.
+# Запуск (из папки deploy/):  docker compose up -d --build
+# Настройки — в deploy/.env (создаётся скриптом ./make-env.sh).
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "5" }
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: pd
+      POSTGRES_DB: pd
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?заполните deploy/.env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pd -d pd"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    logging: *logging
+
+  server:
+    build:
+      context: ..
+      dockerfile: server/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      NODE_ENV: production
+      PORT: "4000"
+      DATABASE_URL: postgres://pd:${POSTGRES_PASSWORD}@db:5432/pd
+      JWT_SECRET: ${JWT_SECRET:?заполните deploy/.env}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?заполните deploy/.env}
+      QR_SECRET: ${QR_SECRET:?заполните deploy/.env}
+      PAYMENT_MODE: ${PAYMENT_MODE:-desk}
+      UPLOADS_DIR: /data/uploads
+      TRUST_PROXY: "1"
+      LEGAL_OPERATOR: ${LEGAL_OPERATOR:-}
+      LEGAL_BIN: ${LEGAL_BIN:-}
+      LEGAL_ADDRESS: ${LEGAL_ADDRESS:-}
+      LEGAL_EMAIL: ${LEGAL_EMAIL:-}
+      LEGAL_EFFECTIVE_DATE: ${LEGAL_EFFECTIVE_DATE:-}
+    volumes:
+      - uploads:/data/uploads
+    logging: *logging
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [server]
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?заполните deploy/.env}
+      ACME_EMAIL: ${ACME_EMAIL:?заполните deploy/.env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    logging: *logging
+
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ./backups:/backups
+    # Раз в сутки: сжатая копия базы, копии старше 30 дней удаляются.
+    entrypoint: >
+      sh -c 'while true; do
+        f=/backups/pd-$$(date +%Y-%m-%d_%H%M).sql.gz;
+        pg_dump -h db -U pd -d pd | gzip > "$$f.tmp" && mv "$$f.tmp" "$$f" && echo "копия: $$f";
+        find /backups -name "pd-*.sql.gz" -mtime +30 -delete;
+        sleep 86400;
+      done'
+    logging: *logging
+
+volumes:
+  pgdata:
+  uploads:
+  caddy_data:
+  caddy_config:

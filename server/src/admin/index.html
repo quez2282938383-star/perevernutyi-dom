@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Админ-панель — Перевёрнутый дом</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/admin/app.css">
+</head>
+<body>
+<main id="login" class="login" hidden>
+  <h1>Админ-панель</h1>
+  <p class="muted">Перевёрнутый дом</p>
+  <form id="loginForm" class="card" novalidate>
+    <label>Номер телефона<input id="loginPhone" type="tel" autocomplete="username" placeholder="+7 700 000-00-00"></label>
+    <label>Пароль<input id="loginPassword" type="password" autocomplete="current-password"></label>
+    <button class="primary wide" type="submit">Войти</button>
+    <p id="loginError" class="error" role="alert"></p>
+  </form>
+</main>
+<div id="app" hidden>
+  <header><strong>Перевёрнутый дом</strong><span id="who" class="muted"></span><button id="exit" type="button">Выйти</button></header>
+  <nav id="nav" aria-label="Разделы"></nav>
+  <main id="view"></main>
+</div>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<script src="/admin/app.js" type="module"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "name": "perevernutyi-dom",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "dev": "node scripts/dev.mjs",
+    "server": "npm --prefix server run dev",
+    "mobile": "npm --prefix mobile start",
+    "reset-db": "npm --prefix server run reset-db",
+    "test": "npm --prefix server test && npm --prefix mobile test",
+    "check": "npm --prefix server run typecheck && npm --prefix server run lint && npm --prefix mobile run typecheck && npm --prefix mobile run lint",
+    "apk": "node scripts/eas.mjs apk",
+    "update-app": "node scripts/eas.mjs update",
+    "push-key": "node scripts/eas.mjs push-key"
+  }
+}
